@@ -5,7 +5,7 @@
  _.__/ \__,_| ___| \__,_| 
 ```
 
-## baza.js
-### Tiny powerful two-way data binding lib
+## Baza JS
+### Tiny powerful two-way data binding libs
 
-For demo open [form](form.html) and [cart](cart.html) files locally.
+For demo open [form](form.html), [cart](cart.html), and [table](table.html) files locally.

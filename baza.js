@@ -2,11 +2,12 @@
 
 /*
  * baza.js - tiny powerful two-way data binding lib
- * @version 0.2.0
+ * @version 0.3.0
  * @author Vitaliy (Vi+) Yermolenko
  */
 
 class Baza {
+
   #root;
   #listeners;
   #model;
@@ -28,7 +29,6 @@ class Baza {
       get: (target, prop) => target[prop]
     });
 
-
     this.#bindAll();
 
     this.#model.hidden = true;
@@ -40,14 +40,14 @@ class Baza {
   }
 
 
-  // user listeners
-  #notify(prop, val, old) {
-    (this.#listeners[prop] || []).forEach(fn => fn(val, old));
+  get model() {
+    return this.#model;
   }
 
 
-  get model() {
-    return this.#model;
+  // user listeners
+  #notify(prop, val, old) {
+    (this.#listeners[prop] || []).forEach(fn => fn(val, old));
   }
 
 
@@ -77,6 +77,7 @@ class Baza {
     }
   }
 
+
   // updating DOM
   #syncView(prop) {
     try {
@@ -97,9 +98,8 @@ class Baza {
       if (prop === 'hidden') {
         this.#root.classList.toggle('hidden', Boolean(this.#model.hidden));
       }
-
     } catch (err) {
-      console.error("#syncView error:", err);
+      console.error("#syncView error:", err, "for prop:", prop);
     }
   }
 }

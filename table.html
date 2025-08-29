@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Baza - Table Demo</title>
+  <script src="baza.js"></script>
+  <script src="baza_table.js"></script>
+</head>
+
+<body>
+  <table id="fruits" border="1">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+    </tbody>
+  </table>
+
+  <!-- <template id="tmpl-fruits777"> -->
+  <template id="tmpl-fruits">
+    <tr>
+      <td baza-bind="name"></td>
+      <td><span baza-bind="qty"></span></td>
+      <td>$<span baza-bind="price"></span></td>
+      <td>$<span baza-bind="total"></span></td>
+    </tr>
+  </template>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+      const fruitsTable = new BazaTable('#fruits',
+        {
+          total: {
+            deps: ['qty', 'price'], calc: m => m.qty * m.price
+          }
+        }
+        // , 'tmpl-fruits777'
+      );
+
+      fruitsTable.setData([
+        { id: 1, name: 'Apple', qty: 2, price: 1.2 },
+        { id: 2, name: 'Banana', qty: 1, price: 0.8 }
+      ]);
+
+      const apple = fruitsTable.getRow(1);
+      apple.model.name = 'Green Apple';
+      apple.model.qty = 5;   // total instantly becomes 6
+
+      const orange = fruitsTable.addRow({ id: 3, name: 'Orange', qty: 3, price: 0.5 });
+      orange.model.qty = 4;
+
+      fruitsTable.removeRow(1); // apple removed
+
+
+      // // using explicit template id
+      // const invoiceTable = new BazaTable('#invoice', {
+      //   lineTotal: { deps: ['units', 'unitPrice'], calc: m => m.units * m.unitPrice },
+      //   vat: { deps: ['lineTotal'], calc: m => m.lineTotal * 0.21 }
+      // }, 'tmpl-custom-invoice');
+
+      window.fruitsTable = fruitsTable;
+    });
+  </script>
+</body>
+
+</html>

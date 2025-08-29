@@ -2,69 +2,94 @@
 <html>
 
 <head>
-  <title>Baza - Cart Demo</title>
+  <title>Baza - Multi-Record Demo</title>
   <script src="baza.js"></script>
   <style>
-    td,
-    th {
+    table {
+      border-collapse: collapse;
+      margin-top: 1rem;
+      width: 100%;
+    }
+
+    td, th {
       border: 1px solid #ccc;
       padding: .5rem;
+      text-align: left;
+    }
+
+    input {
+      width: 95%;
     }
   </style>
 </head>
 
 <body>
-  <h2>Baza - Cart Demo</h2>
+  <h2>Baza - Multi-Record Demo</h2>
 
-  <table id="apple">
+  <table id="recordsTable">
     <thead>
       <tr>
-        <th>Item</th>
-        <th>Qty</th>
-        <th>Price</th>
-        <th>Total</th>
+        <th>First</th>
+        <th>Last</th>
+        <th>Error</th>
+        <th>Timestamp</th>
       </tr>
     </thead>
-    <tbody>
-      <tr>
-        <td>Apple</td>
-        <td><input type="number" min="0" baza-bind="appleQty" /></td>
-        <td>$<span baza-bind="applePrice">1.2</span></td>
-        <td>$<span baza-bind="appleTotal">0</span></td>
-      </tr>
-    </tbody>
+    <tbody id="recordsBody"></tbody>
   </table>
 
-  <table id="banana">
-    <thead>
-      <tr>
-        <th>Item</th>
-        <th>Qty</th>
-        <th>Price</th>
-        <th>Total</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Banana</td>
-        <td><input type="number" min="0" baza-bind="bananaQty" /></td>
-        <td>$<span baza-bind="bananaPrice">0.8</span></td>
-        <td>$<span baza-bind="bananaTotal">0</span></td>
-      </tr>
-    </tbody>
-  </table>
+  <button id="updateAll">Update All</button>
+  <button id="updateOne">Update One (Index 1)</button>
 
   <script>
-    const appleModel = { appleQty: 0, applePrice: 1.2, appleTotal: 0 };
-    const apple = new Baza(appleModel, '#apple');
-    apple.on('appleQty', () => {
-      apple.model.appleTotal = (apple.model.appleQty * apple.model.applePrice).toFixed(2);
+    const initialData = [
+      { firstname: "Jennifer", lastname: "Sharum", error: "unable to search by email", ts: "2025-08-11T12:12:08Z" },
+      { firstname: "Donna", lastname: "Dow", error: "unable to search by ticket number", ts: "2025-08-13T12:22:32Z" },
+      { firstname: "Peter", lastname: "Test", error: "report about issue", ts: "2025-08-18T13:05:12Z" }
+    ];
+
+    // Dynamically render table rows with baza-bind attributes
+    function renderTableRows(data) {
+      const tbody = document.getElementById('recordsBody');
+      tbody.innerHTML = '';
+      data.forEach((row, idx) => {
+        tbody.insertAdjacentHTML('beforeend', `
+          <tr data-index="${idx}">
+            <td><input type="text" baza-bind="records[${idx}].firstname"></td>
+            <td><input type="text" baza-bind="records[${idx}].lastname"></td>
+            <td><input type="text" baza-bind="records[${idx}].error"></td>
+            <td><span baza-bind="records[${idx}].ts"></span></td>
+          </tr>
+        `);
+      });
+    }
+
+    // Initialize with initial data
+    renderTableRows(initialData);
+
+    // Create Baza instance bound to whole table
+    const model = { records: initialData };
+    const baza = new Baza(model, '#recordsTable');
+
+    // Example: React to any field change and log updates
+    baza.on('records', (newVal) => {
+      console.log("Full records updated:", JSON.stringify(newVal, null, 2));
     });
 
-    const bananaModel = { bananaQty: 0, bananaPrice: 0.8 };
-    const banana = new Baza(bananaModel, '#banana');
-    banana.on('bananaQty', () => {
-      banana.model.bananaTotal = (banana.model.bananaQty * banana.model.bananaPrice).toFixed(2);
+    // Button: Replace ALL records with new JSON
+    document.getElementById('updateAll').addEventListener('click', () => {
+      baza.model.records = [
+        { firstname: "Alice", lastname: "Updated", error: "new bulk error", ts: new Date().toISOString() },
+        { firstname: "Bob", lastname: "Replaced", error: "new issue", ts: new Date().toISOString() }
+      ];
+      renderTableRows(baza.model.records); // re-render DOM for new size
+    });
+
+    // Button: Update ONE record dynamically (record[1])
+    document.getElementById('updateOne').addEventListener('click', () => {
+      baza.model.records[1].error = "Manually fixed error";
+      baza.model.records[1].ts = new Date().toISOString();
+      // No re-render needed because Baza updates bindings automatically!
     });
   </script>
 </body>
