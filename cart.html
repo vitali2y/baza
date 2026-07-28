@@ -4,21 +4,28 @@
 <head>
   <title>Baza - Multi-Record Demo</title>
   <script src="baza.js"></script>
+  <script src="baza_table.js"></script>
   <style>
     table {
       border-collapse: collapse;
       margin-top: 1rem;
       width: 100%;
     }
-
     td, th {
       border: 1px solid #ccc;
       padding: .5rem;
       text-align: left;
     }
-
     input {
       width: 95%;
+    }
+    .hidden {
+      display: none !important;
+    }
+    pre {
+      background: #ecf0f4;
+      padding: .5rem;
+      margin-top: 1rem;
     }
   </style>
 </head>
@@ -35,62 +42,47 @@
         <th>Timestamp</th>
       </tr>
     </thead>
-    <tbody id="recordsBody"></tbody>
   </table>
 
+  <!-- row template: flat baza-bind keys, one row per Baza instance -->
+  <template id="tmpl-recordsTable">
+    <tr>
+      <td><input type="text" baza-bind="firstname"></td>
+      <td><input type="text" baza-bind="lastname"></td>
+      <td><input type="text" baza-bind="error"></td>
+      <td><span baza-bind="ts"></span></td>
+    </tr>
+  </template>
+
   <button id="updateAll">Update All</button>
-  <button id="updateOne">Update One (Index 1)</button>
+  <button id="dumpData">Dump Current Data</button>
+  <pre id="dumpOutput"></pre>
 
   <script>
-    const initialData = [
-      { firstname: "Jennifer", lastname: "Sharum", error: "unable to search by email", ts: "2025-08-11T12:12:08Z" },
-      { firstname: "Donna", lastname: "Dow", error: "unable to search by ticket number", ts: "2025-08-13T12:22:32Z" },
-      { firstname: "Peter", lastname: "Test", error: "report about issue", ts: "2025-08-18T13:05:12Z" }
+    let currentData = [
+      { id: 1, firstname: "Jennifer", lastname: "Sharum", error: "unable to search by email", ts: "2025-08-11T12:12:08Z" },
+      { id: 2, firstname: "Donna", lastname: "Dow", error: "unable to search by ticket number", ts: "2025-08-13T12:22:32Z" },
+      { id: 3, firstname: "Peter", lastname: "Test", error: "report about issue", ts: "2025-08-18T13:05:12Z" }
     ];
 
-    // Dynamically render table rows with baza-bind attributes
-    function renderTableRows(data) {
-      const tbody = document.getElementById('recordsBody');
-      tbody.innerHTML = '';
-      data.forEach((row, idx) => {
-        tbody.insertAdjacentHTML('beforeend', `
-          <tr data-index="${idx}">
-            <td><input type="text" baza-bind="records[${idx}].firstname"></td>
-            <td><input type="text" baza-bind="records[${idx}].lastname"></td>
-            <td><input type="text" baza-bind="records[${idx}].error"></td>
-            <td><span baza-bind="records[${idx}].ts"></span></td>
-          </tr>
-        `);
-      });
-    }
+    const table = new BazaTable('#recordsTable', {}, 'tmpl-recordsTable');
+    table.setData(currentData);
 
-    // Initialize with initial data
-    renderTableRows(initialData);
-
-    // Create Baza instance bound to whole table
-    const model = { records: initialData };
-    const baza = new Baza(model, '#recordsTable');
-
-    // Example: React to any field change and log updates
-    baza.on('records', (newVal) => {
-      console.log("Full records updated:", JSON.stringify(newVal, null, 2));
+    document.getElementById('dumpData').addEventListener('click', () => {
+      document.getElementById('dumpOutput').textContent =
+        JSON.stringify(currentData, null, 2);
     });
 
-    // Button: Replace ALL records with new JSON
     document.getElementById('updateAll').addEventListener('click', () => {
-      baza.model.records = [
-        { firstname: "Alice", lastname: "Updated", error: "new bulk error", ts: new Date().toISOString() },
-        { firstname: "Bob", lastname: "Replaced", error: "new issue", ts: new Date().toISOString() }
+      currentData = [
+        { id: 4, firstname: "Alice", lastname: "Updated", error: "new bulk error", ts: new Date().toISOString() },
+        { id: 5, firstname: "Bob", lastname: "Updated", error: "new issue", ts: new Date().toISOString() },
+        { id: 6, firstname: "Don", lastname: "Updated", error: "test", ts: new Date().toISOString() }
       ];
-      renderTableRows(baza.model.records); // re-render DOM for new size
+      table.setData(currentData);
     });
 
-    // Button: Update ONE record dynamically (record[1])
-    document.getElementById('updateOne').addEventListener('click', () => {
-      baza.model.records[1].error = "Manually fixed error";
-      baza.model.records[1].ts = new Date().toISOString();
-      // No re-render needed because Baza updates bindings automatically!
-    });
+    window.table = table; // just for checking inside dev console, e. g. table.getRowById(2).model.firstname = "Olga"
   </script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 /*
  * baza_table.js - tiny dynamic table data binding lib
- * @version 0.3.0
+ * @version 0.4.0
  * @author Vitaliy (Vi+) Yermolenko
  */
 
@@ -35,7 +35,9 @@ class BazaTable {
 
 
   // public API
-  getRow(id) { return this.#rowInstances.get(id); }
+  size() { return this.#rowInstances.size; }
+
+  getRowById(id) { return this.#rowInstances.get(id); }
 
 
   addRow(item) { return this.#addRow(item); }

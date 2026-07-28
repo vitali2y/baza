@@ -6,6 +6,6 @@
 ```
 
 ## Baza JS
-### Tiny powerful two-way data binding libs
+### Tiny powerful two-way data binding lib
 
-For demo open [form](form.html), [cart](cart.html), and [table](table.html) files locally.
+For demo open [form](form.html), [cart](cart.html), [tabs](tabs.html), and [table](table.html) files locally.

@@ -35,7 +35,7 @@
   <script>
     document.addEventListener("DOMContentLoaded", () => {
 
-      const fruitsTable = new BazaTable('#fruits',
+      const fruits = new BazaTable('#fruits',
         {
           total: {
             deps: ['qty', 'price'], calc: m => m.qty * m.price
@@ -44,20 +44,23 @@
         // , 'tmpl-fruits777'
       );
 
-      fruitsTable.setData([
+      fruits.setData([
         { id: 1, name: 'Apple', qty: 2, price: 1.2 },
         { id: 2, name: 'Banana', qty: 1, price: 0.8 }
       ]);
+      console.log("fruits (initial):", fruits);
 
-      const apple = fruitsTable.getRow(1);
+      const apple = fruits.getRowById(1);
       apple.model.name = 'Green Apple';
       apple.model.qty = 5;   // total instantly becomes 6
+      console.log("apple updated:", JSON.stringify(fruits.getRowById(1).model));
 
-      const orange = fruitsTable.addRow({ id: 3, name: 'Orange', qty: 3, price: 0.5 });
+      const orange = fruits.addRow({ id: 3, name: 'Orange', qty: 3, price: 0.5 });
       orange.model.qty = 4;
+      console.log("orange added and updated:", JSON.stringify(fruits.getRowById(3).model));
 
-      fruitsTable.removeRow(1); // apple removed
-
+      fruits.removeRow(1); // apple removed
+      console.log("fruits amount after apple removed:", fruits.size());
 
       // // using explicit template id
       // const invoiceTable = new BazaTable('#invoice', {
@@ -65,9 +68,8 @@
       //   vat: { deps: ['lineTotal'], calc: m => m.lineTotal * 0.21 }
       // }, 'tmpl-custom-invoice');
 
-      window.fruitsTable = fruitsTable;
+      window.fruits = fruits; // just for checking inside dev console, e. g. fruits.getRowById(3).model.name = "Melon"
     });
   </script>
 </body>
-
 </html>
